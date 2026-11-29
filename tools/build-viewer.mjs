@@ -1,9 +1,19 @@
-import { readFile, writeFile } from "node:fs/promises";
+import { copyFile, mkdir, readFile, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { gzipSync } from "node:zlib";
 import { build } from "esbuild";
+import { unpackWorkbench } from "./restore-model.mjs";
 
 const root = new URL("../", import.meta.url);
+const modelPath = new URL("Oryzo Workbench.glb", root);
+async function readWorkbench() {
+  try {
+    return await readFile(modelPath);
+  } catch (error) {
+    if (error.code !== "ENOENT") throw error;
+    return unpackWorkbench();
+  }
+}
 async function offlineStyles() {
   const [css, handwritingLicense] = await Promise.all([
     readFile(new URL("viewer/game.css", root), "utf8"),
@@ -22,7 +32,7 @@ const [template, favicon, gameStyles, model, license, bundle] = await Promise.al
   readFile(new URL("viewer/template.html", root), "utf8"),
   readFile(new URL("viewer/assets/book-cricket-icon.png", root)),
   offlineStyles(),
-  readFile(new URL("Oryzo Workbench.glb", root)),
+  readWorkbench(),
   readFile(new URL("node_modules/three/LICENSE", root), "utf8"),
   build({
     entryPoints: [fileURLToPath(new URL("viewer/room.js", root))],
@@ -35,7 +45,8 @@ const [template, favicon, gameStyles, model, license, bundle] = await Promise.al
     write: false,
   }),
 ]);
-const siteUrl = process.env.SITE_URL ? new URL(process.env.SITE_URL) : null;
+const publicUrl = process.env.SITE_URL || process.env.CF_PAGES_URL;
+const siteUrl = publicUrl ? new URL(publicUrl) : null;
 if (siteUrl) {
   if (!["http:", "https:"].includes(siteUrl.protocol) || siteUrl.search || siteUrl.hash || siteUrl.username || siteUrl.password) {
     throw new Error("SITE_URL must be a public HTTP(S) URL without credentials, a query, or a fragment.");
@@ -45,7 +56,8 @@ if (siteUrl) {
 // Parser-blocking markers run only after their payload has arrived. This lets
 // the same portable HTML report real progress over HTTP and from disk.
 function packGame(model, viewer) {
-  const blocks = ['<script>window.packedDesk = {model: [], viewer: []};</script>'];
+  const setup = '<script>window.packedDesk = {model: [], viewer: []};</script>';
+  const blocks = [];
   const modelText = gzipSync(model, { level: 9 }).toString("base64");
   const total = modelText.length + Buffer.byteLength(viewer);
   let received = 0;
@@ -56,29 +68,51 @@ function packGame(model, viewer) {
       const chunk = source.slice(start, start + chunkSize);
       received += Buffer.byteLength(chunk);
       const literal = JSON.stringify(chunk).replaceAll("<", "\\u003c");
-      blocks.push(`<script>window.packedDesk.${key}.push(${literal});window.showDeskTransfer(${received},${total});document.currentScript.remove();</script>`);
+      blocks.push(`window.packedDesk.${key}.push(${literal});window.showDeskTransfer(${received},${total});`);
     }
   }
-  blocks.push(`<script>
+  const start = `<script>
     const gameScript = document.createElement("script");
     gameScript.textContent = window.packedDesk.viewer.join("");
     window.packedDesk.viewer.length = 0;
     document.body.append(gameScript);
     gameScript.remove();
-  </script>`);
-  return blocks.join("\n");
+  </script>`;
+  return { setup, blocks, start };
 }
-const html = template
+const shell = template
   .replace(/(property="og:(?:url|image)" content=")(\.\/[^"]*)/g, (tag, attribute, path) =>
     siteUrl ? attribute + new URL(path, siteUrl).href.replaceAll("&", "&amp;").replaceAll('"', "&quot;") : tag,
   )
   .replace("./viewer/assets/book-cricket-icon.png", () => "data:image/png;base64," + favicon.toString("base64"))
   .replace("/* GAME_STYLES */", () => gameStyles)
-  .replace("<!-- MODEL -->", "")
-  .replace("<script>/* VIEWER */</script>", () =>
-    packGame(model, `/*! ${license} */\n${bundle.outputFiles[0].text}`),
-  );
+  .replace("<!-- MODEL -->", "");
+const { setup, blocks, start } = packGame(model, `/*! ${license} */\n${bundle.outputFiles[0].text}`);
+const render = (scripts) => shell.replace("<script>/* VIEWER */</script>", () =>
+  [setup, ...scripts, start].join("\n"),
+);
+const html = render(blocks.map(block => `<script>${block}document.currentScript.remove();</script>`));
 await writeFile(new URL("index.html", root), html);
 console.log(
   `Built standalone viewer · ${(Buffer.byteLength(html) / 1048576).toFixed(1)} MiB`,
 );
+
+// Host the large game payload in small assets under the CDN's per-file limit.
+const output = new URL("dist/", root);
+await Promise.all([
+  mkdir(new URL("payload/", output), { recursive: true }),
+  mkdir(new URL("viewer/assets/", output), { recursive: true }),
+]);
+const scripts = [];
+const files = [];
+for (let i = 0; i < blocks.length; i += 8) {
+  const filename = `payload/part-${String(scripts.length).padStart(2, "0")}.js`;
+  scripts.push(`<script src="./${filename}"></script>`);
+  files.push(writeFile(new URL(filename, output), blocks.slice(i, i + 8).join("\n")));
+}
+for (const file of ["apple-touch-icon.png", "book-cricket-social.jpg"]) {
+  const asset = `viewer/assets/${file}`;
+  files.push(copyFile(new URL(asset, root), new URL(asset, output)));
+}
+await Promise.all([...files, writeFile(new URL("index.html", output), render(scripts))]);
+console.log("Built hosted site in dist/");

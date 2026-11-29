@@ -10,4 +10,5 @@ __pycache__/
 
 # The Pages build under docs carries the packed game data.
 /index.html
+/dist/
 /Oryzo Workbench.glb
