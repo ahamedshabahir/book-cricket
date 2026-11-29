@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en" prefix="og: https://ogp.me/ns#">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#203f36" />
+    <title>Book Cricket | Play the Classic Page-Turning Game</title>
+    <meta name="description" content="Play the classic schoolyard game online. Flip a book page and score runs from the previous page’s last digit. A zero ends your innings." />
+    <link rel="icon" type="image/png" sizes="32x32" href="./viewer/assets/book-cricket-icon.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="./viewer/assets/apple-touch-icon.png" />
+    <meta name="apple-mobile-web-app-title" content="Book Cricket" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Book Cricket" />
+    <meta property="og:title" content="Book Cricket | Play the Classic Page-Turning Game" />
+    <meta property="og:description" content="Play the classic schoolyard game online. Flip a book page and score runs from the previous page’s last digit. A zero ends your innings." />
+    <meta property="og:url" content="./" />
+    <meta property="og:image" content="./viewer/assets/book-cricket-social.jpg" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Book Cricket beside an open cream-colored book on a green grid." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <!-- Hand by omoideshabou, CC BY 4.0. Mirrored, rigged, and posed for this game.
+         https://sketchfab.com/3d-models/hand-449d176471b9484fae0f5cf3d72178a4
+         https://creativecommons.org/licenses/by/4.0/ -->
+    <style>/* GAME_STYLES */</style>
+  </head>
+  <body>
+    <section id="desk-intro" aria-label="Loading Book Cricket">
+      <div class="intro-content">
+        <div class="intro-book" aria-hidden="true">
+          <div class="intro-spread">
+            <div class="intro-page left-page"><span>12<i>6</i></span></div>
+            <div class="intro-page right-page"><span>127</span></div>
+            <div class="turning-leaf"></div>
+          </div>
+        </div>
+        <div class="load-meter">
+          <progress id="desk-progress" max="100" value="0" aria-label="Game loading progress"></progress>
+          <span id="load-percent" aria-hidden="true">0%</span>
+        </div>
+        <div class="intro-action">
+          <div class="load-status" role="status">Preparing the desk<span aria-hidden="true">…</span></div>
+          <div class="load-error" role="alert">The desk couldn’t load. <button type="button" onclick="location.reload()">Try again</button></div>
+        </div>
+      </div>
+    </section>
+    <main id="table-stage" aria-label="Book cricket" aria-busy="true" inert>
+      <canvas id="flat-desk" aria-hidden="true"></canvas>
+      <canvas id="room-canvas" aria-hidden="true"></canvas>
+      <button id="book-target" type="button" disabled aria-label="Lift the book corner" aria-describedby="instructions"></button>
+      <a id="developer-link" href="https://www.linkedin.com/in/ahamed-sabahir-1b0396227/" target="_blank" rel="noopener noreferrer" aria-label="Ahamed Shabahir on LinkedIn (opens in a new tab)" hidden></a>
+      <section class="score-note" aria-labelledby="score-heading">
+        <img class="note-paper" alt="" width="1526" height="1031" />
+        <div class="note-writing">
+          <h1 id="score-heading">Score</h1>
+          <div id="score-line" role="region" aria-label="Innings scorecard"><span id="deliveries"></span><strong id="innings-total" hidden></strong></div>
+        </div>
+      </section>
+      <button id="play-game" class="game-action" type="button" aria-describedby="instructions">Start Game</button>
+      <p class="sr-only" id="instructions">Choose Start Game after loading to begin. Tap the book or press Space to peek. The previous page’s last digit scores. Zero is out. Choose Start Again after a wicket.</p>
+      <p class="sr-only" id="announcement" role="status" aria-atomic="true"></p>
+    </main>
+    <script>
+      // Keep the meter available while the browser is still receiving the game.
+      window.showDeskTransfer = (received, total) => {
+        const meter = document.getElementById("desk-progress");
+        const label = document.getElementById("load-percent");
+        if (!total) {
+          meter.removeAttribute("value");
+          label.textContent = "…";
+          return;
+        }
+        const percent = Math.min(99, Math.floor(100 * received / total));
+        if (!meter.hasAttribute("value") || percent > meter.value) {
+          meter.value = percent;
+          label.textContent = percent + "%";
+        }
+      };
+    </script>
+    <script id="model" type="application/octet-stream"><!-- MODEL --></script>
+    <script>/* VIEWER */</script>
+  </body>
+</html>

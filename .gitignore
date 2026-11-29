@@ -1,0 +1,13 @@
+node_modules/
+__pycache__/
+.DS_Store
+
+# Local 3D authoring inputs and exports. The game uses the runtime workbench GLB.
+/source/
+/Oryzo Workbench.blend
+/Book and hand.glb
+/Workbench preview.jpg
+
+# The Pages build under docs carries the packed game data.
+/index.html
+/Oryzo Workbench.glb
