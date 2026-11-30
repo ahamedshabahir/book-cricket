@@ -27,6 +27,25 @@ export function createGame(intro) {
   const button = $("#book-target");
   const developerLink = $("#developer-link");
   const playButton = $("#play-game");
+  const help = $(".game-help");
+  const helpButton = $("#help-button");
+  function showHelp(open) {
+    helpButton.setAttribute("aria-expanded", String(open));
+  }
+  help.addEventListener("pointerenter", (event) => {
+    if (event.pointerType === "mouse") showHelp(true);
+  });
+  help.addEventListener("pointerleave", (event) => {
+    if (event.pointerType === "mouse") showHelp(false);
+  });
+  helpButton.addEventListener("focus", () => {
+    if (helpButton.matches(":focus-visible")) showHelp(true);
+  });
+  helpButton.addEventListener("blur", () => showHelp(false));
+  helpButton.addEventListener("click", () => showHelp(helpButton.getAttribute("aria-expanded") === "false"));
+  document.addEventListener("pointerdown", (event) => {
+    if (!help.contains(event.target)) showHelp(false);
+  });
   const deliveries = $("#deliveries");
   const total = $("#innings-total");
   const stage = $("#table-stage");
@@ -192,6 +211,8 @@ export function createGame(intro) {
     playedOnPress = false;
   });
   window.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") showHelp(false);
+    if (event.target === helpButton) return;
     if (stage.inert || event.altKey || event.ctrlKey || event.metaKey) return;
     const space = event.code === "Space" || event.key === " ";
     if (event.target === deliveries) return;
