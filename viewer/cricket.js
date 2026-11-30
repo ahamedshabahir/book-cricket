@@ -16,7 +16,8 @@ export function scorePage(page) {
   if (!Number.isInteger(page) || page < 2 || page > BOOK_PAGES)
     throw new RangeError("The opened page must be between 2 and 160.");
   const previous = page - 1;
-  const runs = previous % 10;
+  const lastDigit = previous % 10;
+  const runs = lastDigit === 8 ? 1 : lastDigit;
   return { page, previous, runs, out: runs === 0 };
 }
 
