@@ -217,11 +217,6 @@ body {
   right: max(3.6vmin, env(safe-area-inset-right));
   color: #243951;
 }
-#help-button, .play-hint {
-  background: white;
-  color: inherit;
-  box-shadow: 0 2px 8px #30231130;
-}
 #help-button {
   position: relative;
   display: grid;
@@ -229,7 +224,9 @@ body {
   padding: 0;
   width: 38px;
   height: 38px;
-  border: 0;
+  background: transparent;
+  color: white;
+  border: 1.5px solid currentColor;
   border-radius: 50%;
   font: inherit;
   font-size: 24px;
@@ -242,6 +239,8 @@ body {
   inset: -3px;
 }
 .play-hint {
+  background: white;
+  box-shadow: 0 2px 8px #30231130;
   position: absolute;
   right: 0;
   top: calc(100% + 10px);
