@@ -184,18 +184,28 @@ body {
 }
 .leaf-shade {
   position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  mix-blend-mode: multiply;
+  opacity: .22;
+  /* Feather the shade onto the mat beyond the projected book edges. */
+  mask-image:
+    linear-gradient(to right, transparent var(--book-right, 75%), black calc(var(--book-right, 75%) + 7vw)),
+    linear-gradient(to bottom, black calc(var(--book-top, 20%) - 7vh), transparent var(--book-top, 20%));
+}
+.leaf-shade::before {
+  content: "";
+  position: absolute;
   width: max(65vw, 72vh);
   aspect-ratio: 1;
   top: -22%;
-  right: -16%;
-  pointer-events: none;
+  right: -20%;
   background: url("./viewer/assets/leaf-shade.webp") center / contain no-repeat;
-  mix-blend-mode: multiply;
-  opacity: .22;
   transform-origin: top right;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .leaf-shade { animation: canopy-sway 4.6s ease-in-out -2s infinite alternate; }
+  .leaf-shade::before { animation: canopy-sway 4.6s ease-in-out -2s infinite alternate; }
 }
 @keyframes canopy-sway {
   from { transform: rotate(-2.5deg); }

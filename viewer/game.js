@@ -54,6 +54,8 @@ export function createGame(intro) {
     return 0.14 + (0.65 * folio) / BOOK_PAGES;
   }
   function setBounds([left, top, right, bottom], credit) {
+    stage.style.setProperty("--book-right", right * 100 + "%");
+    stage.style.setProperty("--book-top", top * 100 + "%");
     Object.assign(button.style, {
       left: left * 100 + "%",
       top: top * 100 + "%",
