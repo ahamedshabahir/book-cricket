@@ -190,9 +190,12 @@ body {
   mix-blend-mode: multiply;
   opacity: .22;
   /* Feather the shade onto the mat beyond the projected book edges. */
+  --shade-gap: clamp(12px, 2.5vmin, 28px);
+  --shade-left: calc(var(--book-right, 75%) + var(--shade-gap));
+  --shade-bottom: calc(var(--book-top, 20%) - var(--shade-gap));
   mask-image:
-    linear-gradient(to right, transparent var(--book-right, 75%), black calc(var(--book-right, 75%) + 7vw)),
-    linear-gradient(to bottom, black calc(var(--book-top, 20%) - 7vh), transparent var(--book-top, 20%));
+    linear-gradient(to right, transparent var(--shade-left), black calc(var(--shade-left) + 7vw)),
+    linear-gradient(to bottom, black calc(var(--shade-bottom) - 7vh), transparent var(--shade-bottom));
 }
 .leaf-shade::before {
   content: "";
